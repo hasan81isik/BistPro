@@ -221,7 +221,7 @@ const BISTPRO_FAVICON_DATA_URL = `data:image/svg+xml;utf8,${encodeURIComponent(
 )}`;
 
 const BistProBrandLogo = () => (
-  <div className="w-10 h-10 rounded-xl p-1 shrink-0 flex items-center justify-center overflow-hidden border bg-white border-black/15 dark:bg-black dark:border-white/15">
+  <div className="w-10 h-10 rounded-xl p-1 shrink-0 flex items-center justify-center overflow-hidden bg-white dark:bg-black">
     <img src="/logo.png" alt="BISTPRO Logo" className="w-full h-full object-contain" />
   </div>
 );
