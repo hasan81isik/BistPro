@@ -221,36 +221,17 @@ const BISTPRO_FAVICON_DATA_URL = `data:image/svg+xml;utf8,${encodeURIComponent(
 )}`;
 
 const BistProBrandLogo = () => (
-  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 p-[1.5px] shadow-lg shadow-emerald-500/20 shrink-0">
-    <div className="w-full h-full rounded-[10px] bg-slate-950/90 flex items-center justify-center relative overflow-hidden">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="bistproGrad" x1="3" y1="19" x2="21" y2="5" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#10b981" />
-            <stop offset="100%" stopColor="#22d3ee" />
-          </linearGradient>
-        </defs>
-        <rect x="3" y="13" width="3" height="6" rx="1" fill="#10b981" fillOpacity="0.55" />
-        <rect x="8.5" y="10" width="3" height="9" rx="1" fill="#14b8a6" fillOpacity="0.75" />
-        <rect x="14" y="7" width="3" height="12" rx="1" fill="#22d3ee" fillOpacity="0.9" />
-        <path
-          d="M3.5 14.5L9 10.5L13.5 12L20.5 5.5"
-          stroke="url(#bistproGrad)"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M16.5 5.5H20.5V9.5"
-          stroke="#22d3ee"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+  <div className="w-10 h-10 rounded-xl bg-white p-[1.5px] shadow-lg shadow-emerald-500/20 shrink-0">
+    <div className="w-full h-full rounded-[10px] bg-white flex items-center justify-center relative overflow-hidden p-0.5">
+      <img
+        src="/logo.png"
+        alt="BISTPRO Logo"
+        className="w-full h-full object-contain"
+      />
     </div>
   </div>
 );
+
 
 const StockBadge = ({ symbol, size = 'md' }) => {
   const clean = (symbol || '').toUpperCase().trim().replace('.IS', '');
