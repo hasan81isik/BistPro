@@ -198,31 +198,11 @@ const SECTOR_BADGE_STYLES = {
   'Spor & Diğer': 'from-slate-500/20 to-zinc-500/20 text-slate-700 dark:text-slate-300 border-slate-500/40'
 };
 
-const BISTPRO_FAVICON_DATA_URL = `data:image/svg+xml;utf8,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#10b981"/>
-        <stop offset="100%" stop-color="#06b6d4"/>
-      </linearGradient>
-      <linearGradient id="line" x1="5" y1="25" x2="27" y2="7" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#34d399"/>
-        <stop offset="100%" stop-color="#22d3ee"/>
-      </linearGradient>
-    </defs>
-    <rect width="32" height="32" rx="8" fill="url(#bg)"/>
-    <rect x="2" y="2" width="28" height="28" rx="6.5" fill="#090d16"/>
-    <rect x="6" y="18" width="3.6" height="7" rx="1" fill="#10b981" fill-opacity="0.6"/>
-    <rect x="12.2" y="14" width="3.6" height="11" rx="1" fill="#14b8a6" fill-opacity="0.8"/>
-    <rect x="18.4" y="10" width="3.6" height="15" rx="1" fill="#22d3ee"/>
-    <path d="M6 19.5L13 14.5L18 16.5L26.5 8" stroke="url(#line)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <path d="M21.5 8H26.5V13" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  </svg>`
-)}`;
+const BISTPRO_BRAND_ASSET = '/favicon.png?v=106';
 
 const BistProBrandLogo = () => (
   <div className="w-10 h-10 rounded-xl p-1 shrink-0 flex items-center justify-center overflow-hidden bg-white dark:bg-black">
-    <img src="/logo.png" alt="BISTPRO Logo" className="w-full h-full object-contain" />
+    <img src={BISTPRO_BRAND_ASSET} alt="BISTPRO Logo" className="w-full h-full object-contain" />
   </div>
 );
 
@@ -420,17 +400,16 @@ export default function App() {
   const realizedPnL = activePortfolio?.realizedPnL || 0;
   const logs = activePortfolio?.logs || [];
 
-  useEffect(() => {
+    useEffect(() => {
     document.title = 'BISTPRO • Borsa Portföy & Takip';
-    let link = document.querySelector("link[rel~='icon']");
-    if (!link) {
-      link = document.createElement('link');
-      link.rel = 'icon';
-      document.head.appendChild(link);
-    }
-    link.type = 'image/svg+xml';
-    link.href = BISTPRO_FAVICON_DATA_URL;
+    document.querySelectorAll("link[rel*='icon']").forEach((el) => el.remove());
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    link.type = 'image/png';
+    link.href = BISTPRO_BRAND_ASSET;
+    document.head.appendChild(link);
   }, []);
+
 
   useEffect(() => {
     const root = document.documentElement;
