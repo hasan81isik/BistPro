@@ -1340,6 +1340,79 @@ export default function App() {
     return true;
   });
 
+    const handleTradeSubmit = (e) => {
+    e.preventDefault();
+    const sym = (tradeSymbol || '').toUpperCase().trim().replace('.IS', '');
+    const qty = parseFloat(tradeQty);
+    const price = parseFloat(tradePrice);
+    if (!sym || Number.isNaN(qty) || qty <= 0 || Number.isNaN(price) || price <= 0) return;
+
+    const targetVal = parseFloat(tradeTarget);
+    const stopVal = parseFloat(tradeStop);
+
+    setPortfolios((prev) =>
+      prev.map((p) => {
+        if (p.id !== activePortfolio.id) return p;
+        const existing = p.holdings.find((h) => h.symbol === sym);
+
+        if (tradeSide === 'BUY') {
+          const nextHoldings = existing
+            ? p.holdings.map((h) => {
+                if (h.symbol !== sym) return h;
+                const totalQty = h.quantity + qty;
+                const avgPrice = (h.quantity * h.buyPrice + qty * price) / totalQty;
+                return {
+                  ...h,
+                  quantity: totalQty,
+                  buyPrice: Number(avgPrice.toFixed(2)),
+                  targetPrice: !Number.isNaN(targetVal) && targetVal > 0 ? targetVal : h.targetPrice,
+                  stopLoss: !Number.isNaN(stopVal) && stopVal > 0 ? stopVal : h.stopLoss
+                };
+              })
+            : [
+                ...p.holdings,
+                {
+                  symbol: sym,
+                  quantity: qty,
+                  buyPrice: price,
+                  targetPrice: !Number.isNaN(targetVal) && targetVal > 0 ? targetVal : null,
+                  stopLoss: !Number.isNaN(stopVal) && stopVal > 0 ? stopVal : null
+                }
+              ];
+          return { ...p, holdings: nextHoldings };
+        }
+
+        if (!existing) return p;
+        const sellQty = Math.min(existing.quantity, qty);
+        const realizedDelta = (price - existing.buyPrice) * sellQty;
+        const remainingQty = existing.quantity - sellQty;
+        const nextHoldings =
+          remainingQty > 0
+            ? p.holdings.map((h) => (h.symbol === sym ? { ...h, quantity: remainingQty } : h))
+            : p.holdings.filter((h) => h.symbol !== sym);
+
+        return {
+          ...p,
+          holdings: nextHoldings,
+          realizedPnL: Number(((p.realizedPnL || 0) + realizedDelta).toFixed(2))
+        };
+      })
+    );
+
+    setTradeQty('');
+    setTradePrice('');
+    syncLivePrices([sym]);
+  };
+
+  const filteredCatalog = useMemo(() => {
+    const q = catalogQuery.trim().toUpperCase();
+    return ALL_BIST_STOCKS.filter((sym) => {
+      const matchQuery = !q || sym.includes(q);
+      const matchSector = sectorFilter === 'TÜMÜ' || getStockCategory(sym) === sectorFilter;
+      return matchQuery && matchSector;
+    }).slice(0, 80);
+  }, [catalogQuery, sectorFilter]);
+
   const inspectedQuote = inspectedStock ? liveQuotes[inspectedStock] : null;
   const inspectedIsFav = inspectedStock ? favorites.includes(inspectedStock) : false;
   const inspectedHolding = inspectedStock ? holdings.find(h => h.symbol === inspectedStock) : null;
@@ -2656,7 +2729,210 @@ export default function App() {
             ))}
           </div>
         </div>
+        <section className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <form onSubmit={handleTradeSubmit} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3.5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-extrabold uppercase text-slate-100">Lot İşlemi</h2>
+              <div className="flex rounded-xl overflow-hidden border border-slate-700 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setTradeSide('BUY')}
+                  className={`px-3 py-1 cursor-pointer ${tradeSide === 'BUY' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-950 text-slate-300'}`}
+                >
+                  Alış
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTradeSide('SELL')}
+                  className={`px-3 py-1 cursor-pointer ${tradeSide === 'SELL' ? 'bg-rose-500 text-white' : 'bg-slate-950 text-slate-300'}`}
+                >
+                  Satış
+                </button>
+              </div>
+            </div>
 
+            <div className="grid grid-cols-3 gap-2.5 text-xs">
+              <input
+                value={tradeSymbol}
+                onChange={(e) => setTradeSymbol(e.target.value.toUpperCase())}
+                placeholder="Sembol (THYAO)"
+                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-bold"
+              />
+              <input
+                type="number"
+                step="any"
+                value={tradeQty}
+                onChange={(e) => setTradeQty(e.target.value)}
+                placeholder="Lot"
+                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"
+              />
+              <input
+                type="number"
+                step="any"
+                value={tradePrice}
+                onChange={(e) => setTradePrice(e.target.value)}
+                placeholder="Fiyat (₺)"
+                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"
+              />
+            </div>
+
+            {tradeSide === 'BUY' && (
+              <div className="grid grid-cols-2 gap-2.5 text-xs">
+                <input
+                  type="number"
+                  step="any"
+                  value={tradeTarget}
+                  onChange={(e) => setTradeTarget(e.target.value)}
+                  placeholder="Hedef Fiyat (opsiyonel)"
+                  className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"
+                />
+                <input
+                  type="number"
+                  step="any"
+                  value={tradeStop}
+                  onChange={(e) => setTradeStop(e.target.value)}
+                  placeholder="Stop Fiyat (opsiyonel)"
+                  className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"
+                />
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className={`w-full py-2.5 rounded-xl text-xs font-extrabold cursor-pointer ${
+                tradeSide === 'BUY' ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400' : 'bg-rose-500 text-white hover:bg-rose-400'
+              }`}
+            >
+              {tradeSide === 'BUY' ? 'Portföye Lot Ekle' : 'Pozisyondan Lot Sat'}
+            </button>
+          </form>
+
+          <div className="xl:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-extrabold uppercase text-slate-100">
+                {activePortfolio.name} — Açık Pozisyonlar ({holdings.length})
+              </h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left">
+                <thead className="text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th className="py-2 pr-3">Hisse</th>
+                    <th className="py-2 px-3">Lot</th>
+                    <th className="py-2 px-3">Maliyet</th>
+                    <th className="py-2 px-3">Güncel</th>
+                    <th className="py-2 px-3">K / Z</th>
+                    <th className="py-2 pl-3 text-right">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70">
+                  {holdings.length === 0 ? (
+                    <tr>
+                      <td colSpan="6" className="py-6 text-center text-slate-400">
+                        Bu portföyde henüz açık lot yok.
+                      </td>
+                    </tr>
+                  ) : (
+                    holdings.map((h) => {
+                      const cur = typeof liveQuotes[h.symbol]?.price === 'number' ? liveQuotes[h.symbol].price : h.buyPrice;
+                      const pnl = (cur - h.buyPrice) * h.quantity;
+                      return (
+                        <tr key={h.symbol} className="hover:bg-slate-950/50">
+                          <td className="py-2.5 pr-3 font-extrabold text-slate-100 flex items-center gap-2">
+                            <StockBadge symbol={h.symbol} size="sm" />
+                            <span>{h.symbol}</span>
+                          </td>
+                          <td className="py-2.5 px-3 text-slate-200">{h.quantity}</td>
+                          <td className="py-2.5 px-3 text-slate-300">₺{h.buyPrice.toFixed(2)}</td>
+                          <td className="py-2.5 px-3 text-cyan-300 font-bold">₺{cur.toFixed(2)}</td>
+                          <td className={`py-2.5 px-3 font-bold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                            {pnl >= 0 ? '+' : ''}₺{pnl.toFixed(2)}
+                          </td>
+                          <td className="py-2.5 pl-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setTradeSide('SELL');
+                                setTradeSymbol(h.symbol);
+                                setTradeQty(String(h.quantity));
+                                setTradePrice(String(cur));
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 cursor-pointer"
+                            >
+                              Satışa Aktar
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-sm font-extrabold uppercase text-slate-100">
+              BIST Katalogu ({filteredCatalog.length} / {ALL_BIST_STOCKS.length})
+            </h2>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <input
+                value={catalogQuery}
+                onChange={(e) => setCatalogQuery(e.target.value)}
+                placeholder="Sembol ara..."
+                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-slate-100"
+              />
+              <select
+                value={sectorFilter}
+                onChange={(e) => setSectorFilter(e.target.value)}
+                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-slate-100"
+              >
+                <option value="TÜMÜ">TÜMÜ</option>
+                {Object.keys(BIST_SECTOR_GROUPS).map((sec) => (
+                  <option key={sec} value={sec}>{sec}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
+            {filteredCatalog.map((sym) => {
+              const q = liveQuotes[sym];
+              const isFav = favorites.includes(sym);
+              return (
+                <div
+                  key={sym}
+                  onClick={() => {
+                    setInspectedStock(sym);
+                    setTradeSymbol(sym);
+                    if (typeof q?.price === 'number') setTradePrice(String(q.price));
+                  }}
+                  className="rounded-xl p-2.5 bg-slate-950/70 border border-slate-800 hover:border-cyan-500/60 cursor-pointer flex flex-col gap-1"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-xs text-slate-100">{sym}</span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFavorite(sym);
+                      }}
+                      className="cursor-pointer"
+                      title="Favori"
+                    >
+                      <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-400 text-amber-400' : 'text-slate-500'}`} />
+                    </button>
+                  </div>
+                  <div className="text-[11px] text-cyan-300 font-semibold">
+                    {typeof q?.price === 'number' ? `₺${q.price.toFixed(2)}` : '—'}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </main>
 
       <footer className="w-full px-6 pt-8 mt-6">
@@ -2676,4 +2952,5 @@ export default function App() {
     </div>
   );
 }
+
 
