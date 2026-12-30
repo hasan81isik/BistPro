@@ -7,6 +7,9 @@ import {
   Layers, PieChart, Download, Upload, MinusCircle, Timer, BellRing, Calendar, StickyNote, Bell, ShieldAlert
 } from 'lucide-react';
 
+const BISTPRO_FAVICON_DATA_URL =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071018'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%2310b981' font-family='Arial,sans-serif' font-size='28' font-weight='700'%3EBP%3C/text%3E%3C/svg%3E";
+
 const ALL_BIST_STOCKS = Array.from(new Set([
   'A1CAP','ACSEL','ADEL','ADESE','ADGYO','AEFES','AFYON','AGESA','AGHOL','AGROT',
   'AHGAZ','AKBNK','AKCNS','AKENR','AKFGY','AKFYE','AKGRT','AKMGY','AKSA','AKSEN',
@@ -93,7 +96,7 @@ const BIST_SECTOR_GROUPS = {
     'QNBFB','RAYSG','SEKFK','SKBNK','TSKB','TURSG','ULUFA','UNLU','VAKBN',
     'VAKFN','YKBNK'
   ],
-  'Savunma & HavacÄ±lÄ±k': [
+  'Savunma & Havacılık': [
     'ALTNY','ASELS','BIENY','CWENE','EUPWR','FORTE','GESAN','KATMR','KCAER',
     'KONTR','MIATK','OBASE','ODINE','OTKAR','PATEK','SDTTR','TMSN','YEOTK'
   ],
@@ -144,7 +147,7 @@ const BIST_SECTOR_GROUPS = {
     'TKNSA','TNZTP','TUKAS','UFUK','ULAS','ULKER','ULUUN','UMPAS','VAKKO',
     'VANGD','VERTU','VKING','YAPRK','YAYLA','YESIL','YYAPI','YYLGD','ZRGYO'
   ],
-  'GYO & Ä°nÅŸaat': [
+  'GYO & İnşaat': [
     'ADESE','ADGYO','AFYON','AKSGY','AKFGY','ASGYO','ATAGY','ATAKP','AVGYO',
     'AVPGY','BEGYO','DAPGM','DGGYO','DGNMO','DZGYO','EKGYO','EYGYO','HLGYO',
     'IDGYO','ISGYO','KGYO','KZBGY','KZGYO','MRGYO','MSGYO','MTRYO','OZGYO',
@@ -167,11 +170,11 @@ const BIST_SECTOR_GROUPS = {
     'YATAS','YAYLA','YBTAS','YEOTK','YESIL','YGGYO','YGYO','YIGIT','YKBNK',
     'YKSLN','YONGA','YUNSA','YYAPI','YYLGD','ZEDUR','ZOREN','ZRGYO'
   ],
-  'Teknoloji & YazÄ±lÄ±m': [
+  'Teknoloji & Yazılım': [
     'ALCTL','ARDYZ','ARENA','ARTMS','ATATP','AZTEK','BINHO','DESPC','DGATE',
     'EDATA','HTTBT','HUBVC','INDES','INGRM','KRONT','LOGO','MARTI','PKART'
   ],
-  'Spor & DiÄŸer': [
+  'Spor & Diğer': [
     'AEFES','AGROT','ATEKS','ATLAS','AVOD','AVTUR','AYCES','AYES','BALAT',
     'BANVT','BARMA','BJKAS','BLCYT','BYDNR','CCOLA','CLEBI','DARDL','DENGE',
     'DIRIT','DMRGD','DNISI','DOCO','DOFER','DOGUB','EKSUN','FENER','GLYHO',
@@ -181,32 +184,35 @@ const BIST_SECTOR_GROUPS = {
 };
 
 const getStockCategory = (sym) => {
-  const s = sym.toUpperCase().trim();
+  const s = (sym || '').toUpperCase().trim();
   for (const [catName, list] of Object.entries(BIST_SECTOR_GROUPS)) {
     if (list.includes(s)) return catName;
   }
-  return 'Spor & DiÄŸer';
+  return 'Spor & Diğer';
 };
 
 const SECTOR_BADGE_STYLES = {
   'Banka & Finans': 'from-blue-500/20 to-indigo-500/20 text-blue-600 dark:text-blue-300 border-blue-500/40',
-  'Savunma & HavacÄ±lÄ±k': 'from-cyan-500/20 to-sky-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-500/40',
+  'Savunma & Havacılık': 'from-cyan-500/20 to-sky-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-500/40',
   'Sanayi, Metal & Enerji': 'from-emerald-500/20 to-teal-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40',
   'Holding & Perakende': 'from-amber-500/20 to-orange-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40',
-  'GYO & Ä°nÅŸaat': 'from-violet-500/20 to-purple-500/20 text-violet-700 dark:text-violet-300 border-violet-500/40',
-  'Teknoloji & YazÄ±lÄ±m': 'from-fuchsia-500/20 to-pink-500/20 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/40',
-  'Spor & DiÄŸer': 'from-slate-500/20 to-zinc-500/20 text-slate-700 dark:text-slate-300 border-slate-500/40'
+  'GYO & İnşaat': 'from-violet-500/20 to-purple-500/20 text-violet-700 dark:text-violet-300 border-violet-500/40',
+  'Teknoloji & Yazılım': 'from-fuchsia-500/20 to-pink-500/20 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/40',
+  'Spor & Diğer': 'from-slate-500/20 to-zinc-500/20 text-slate-700 dark:text-slate-300 border-slate-500/40'
 };
 
 const BistProBrandLogo = () => (
-  <div className="w-10 h-10 rounded-xl p-1 shrink-0 flex items-center justify-center overflow-hidden bg-white dark:bg-black">
-    <img src="/logo.png" alt="BISTPRO Logo" className="w-full h-full object-contain" />
+  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 p-[1.5px] shrink-0 flex items-center justify-center shadow-sm">
+    <div className="w-full h-full rounded-[10px] bg-[#090d16] flex items-center justify-center">
+      <span className="text-xs font-black tracking-tighter text-emerald-400 select-none">BP</span>
+    </div>
   </div>
 );
+
 const StockBadge = ({ symbol, size = 'md' }) => {
   const clean = (symbol || '').toUpperCase().trim().replace('.IS', '');
   const sector = getStockCategory(clean);
-  const styleClass = SECTOR_BADGE_STYLES[sector] || SECTOR_BADGE_STYLES['Spor & DiÄŸer'];
+  const styleClass = SECTOR_BADGE_STYLES[sector] || SECTOR_BADGE_STYLES['Spor & Diğer'];
   const initials = clean.slice(0, 2);
 
   const sizeClass =
@@ -221,7 +227,7 @@ const StockBadge = ({ symbol, size = 'md' }) => {
   return (
     <div
       className={`${sizeClass} bg-gradient-to-br ${styleClass} border font-black tracking-tighter flex items-center justify-center shrink-0 select-none shadow-xs`}
-      title={`${clean} â€¢ ${sector}`}
+      title={`${clean} • ${sector}`}
     >
       {initials}
     </div>
@@ -251,7 +257,7 @@ const createEmptyPortfolio = (id, name) => ({
   holdings: [],
   favorites: ['ASELS', 'THYAO', 'AKBNK', 'BIMAS', 'EREGL'],
   realizedPnL: 0,
-  logs: [{ id: Date.now() + Math.random(), text: `${name} oluÅŸturuldu.`, time: 'Åimdi' }]
+  logs: [{ id: Date.now() + Math.random(), text: `${name} oluşturuldu.`, time: 'Şimdi' }]
 });
 
 const LiveSparkline = ({ points = [], fallbackBase = null, width = 64, height = 22 }) => {
@@ -320,6 +326,14 @@ const LIVE_INTERVAL_MS = 10000;
 const TICK_SIM_INTERVAL_MS = 2000;
 const MAX_SPARKLINE_POINTS = 24;
 
+const safeParseJson = (raw, fallback) => {
+  try {
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export default function App() {
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem('bist_theme');
@@ -327,47 +341,42 @@ export default function App() {
   });
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [dismissedAlertKeys, setDismissedAlertKeys] = useState(() => {
-    const saved = localStorage.getItem('bist_dismissed_alerts_v1');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [dismissedAlertKeys, setDismissedAlertKeys] = useState(() =>
+    safeParseJson(localStorage.getItem('bist_dismissed_alerts_v1'), [])
+  );
   const notificationRef = useRef(null);
 
   const [portfolios, setPortfolios] = useState(() => {
-    const saved = localStorage.getItem('bist_unlimited_portfolios_v1');
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
+    const parsed = safeParseJson(localStorage.getItem('bist_unlimited_portfolios_v1'), null);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     return [
-      createEmptyPortfolio('p_1', '1. PortfÃ¶y'),
-      createEmptyPortfolio('p_2', '2. PortfÃ¶y')
+      createEmptyPortfolio('p_1', '1. Portföy'),
+      createEmptyPortfolio('p_2', '2. Portföy')
     ];
   });
 
-  const [activePortfolioId, setActivePortfolioId] = useState(() => {
-    return localStorage.getItem('bist_active_portfolio_id') || 'p_1';
-  });
+  const [activePortfolioId, setActivePortfolioId] = useState(() =>
+    localStorage.getItem('bist_active_portfolio_id') || 'p_1'
+  );
 
   const [editingPortfolioId, setEditingPortfolioId] = useState(null);
   const [portfolioNameDraft, setPortfolioNameDraft] = useState('');
 
-  const [liveQuotes, setLiveQuotes] = useState(() => {
-    const saved = localStorage.getItem('bist_live_quotes_v8');
-    return saved ? JSON.parse(saved) : {};
-  });
+  const [liveQuotes, setLiveQuotes] = useState(() =>
+    safeParseJson(localStorage.getItem('bist_live_quotes_v8'), {})
+  );
 
-  const [priceHistory, setPriceHistory] = useState(() => {
-    const saved = localStorage.getItem('bist_price_history_v1');
-    return saved ? JSON.parse(saved) : {};
-  });
+  const [priceHistory, setPriceHistory] = useState(() =>
+    safeParseJson(localStorage.getItem('bist_price_history_v1'), {})
+  );
 
   const [priceTicks, setPriceTicks] = useState({});
   const [liveTickStream, setLiveTickStream] = useState(true);
   const prevPricesRef = useRef({});
+  const fetchingRef = useRef(false);
 
   const [inspectedStock, setInspectedStock] = useState(null);
-  const [selectedCategory, setSelectedCategory] = useState('TÃœMÃœ');
+  const [selectedCategory, setSelectedCategory] = useState('TÜMÜ');
   const [autoRefresh, setAutoRefresh] = useState(true);
 
   const [catalogSearch, setCatalogSearch] = useState('');
@@ -386,7 +395,7 @@ export default function App() {
   const [isFetching, setIsFetching] = useState(false);
   const [scanProgress, setScanProgress] = useState('');
   const [connectionState, setConnectionState] = useState('idle');
-  const [lastSyncTime, setLastSyncTime] = useState('HenÃ¼z Ã§ekilmedi');
+  const [lastSyncTime, setLastSyncTime] = useState('Henüz çekilmedi');
 
   const importInputRef = useRef(null);
   const quantityInputRef = useRef(null);
@@ -397,8 +406,8 @@ export default function App() {
   const realizedPnL = activePortfolio?.realizedPnL || 0;
   const logs = activePortfolio?.logs || [];
 
-    useEffect(() => {
-    document.title = 'BISTPRO â€¢ Borsa PortfÃ¶y & Takip';
+  useEffect(() => {
+    document.title = 'BISTPRO • Borsa Portföy & Takip';
     document.querySelectorAll("link[rel*='icon']").forEach((el) => el.remove());
     const link = document.createElement('link');
     link.rel = 'icon';
@@ -406,7 +415,6 @@ export default function App() {
     link.href = BISTPRO_FAVICON_DATA_URL;
     document.head.appendChild(link);
   }, []);
-
 
   useEffect(() => {
     const root = document.documentElement;
@@ -521,7 +529,7 @@ export default function App() {
   const handleCreatePortfolio = () => {
     const nextNumber = portfolios.length + 1;
     const newId = `p_${Date.now()}`;
-    const newPort = createEmptyPortfolio(newId, `${nextNumber}. PortfÃ¶y`);
+    const newPort = createEmptyPortfolio(newId, `${nextNumber}. Portföy`);
     setPortfolios([...portfolios, newPort]);
     setActivePortfolioId(newId);
   };
@@ -638,11 +646,12 @@ export default function App() {
         // Sonraki proxy'yi dene
       }
     }
-    throw new Error('Veri alÄ±namadÄ±');
+    throw new Error('Veri alınamadı');
   };
 
   const syncLivePrices = useCallback(async (extraSymbols = []) => {
-    if (isFetching) return;
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
     setIsFetching(true);
 
     const allPortfolioSymbols = portfolios.flatMap(p => [...p.holdings.map(h => h.symbol), ...p.favorites]);
@@ -652,6 +661,7 @@ export default function App() {
     ].map(s => s.toUpperCase().trim().replace('.IS', '')).filter(Boolean)));
 
     if (targets.length === 0) {
+      fetchingRef.current = false;
       setIsFetching(false);
       return;
     }
@@ -683,17 +693,19 @@ export default function App() {
 
     if (pricedCount > 0) {
       setConnectionState('live');
-      addLog(`BIST fiyatlarÄ± gÃ¼ncellendi: ${pricedCount}/${targets.length} hisse aktif.`);
+      addLog(`BIST fiyatları güncellendi: ${pricedCount}/${targets.length} hisse aktif.`);
     } else {
       setConnectionState('error');
-      addLog('DÄ±ÅŸ fiyat kaynaÄŸÄ±na eriÅŸilemedi; anlÄ±k akÄ±ÅŸ veya manuel fiyat aktif.');
+      addLog('Dış fiyat kaynağına erişilemedi; anlık akış veya manuel fiyat aktif.');
     }
 
+    fetchingRef.current = false;
     setIsFetching(false);
-  }, [portfolios, liveQuotes, isFetching, addLog, registerPriceUpdate]);
+  }, [portfolios, liveQuotes, addLog, registerPriceUpdate]);
 
   const syncAllCatalogPrices = useCallback(async () => {
-    if (isFetching) return;
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
     setIsFetching(true);
 
     const nextQuotes = { ...liveQuotes };
@@ -709,7 +721,7 @@ export default function App() {
 
     for (let i = 0; i < ALL_BIST_STOCKS.length; i += batchSize) {
       const batchIndex = Math.floor(i / batchSize) + 1;
-      setScanProgress(`TaranÄ±yor (${batchIndex}/${totalBatches})`);
+      setScanProgress(`Taranıyor (${batchIndex}/${totalBatches})`);
       const batch = ALL_BIST_STOCKS.slice(i, i + batchSize);
 
       await Promise.all(
@@ -720,7 +732,7 @@ export default function App() {
             nextQuotes[sym] = q;
             updatedAny = true;
           } catch {
-            // Hata alan sembol atlanÄ±r
+            // Hata alan sembol atlanır
           }
         })
       );
@@ -737,13 +749,14 @@ export default function App() {
     setScanProgress('');
     if (updatedAny) {
       setConnectionState('live');
-      addLog(`Katalog taramasÄ± tamamlandÄ±: ${filledCount}/${ALL_BIST_STOCKS.length} hissede fiyat var.`);
+      addLog(`Katalog taraması tamamlandı: ${filledCount}/${ALL_BIST_STOCKS.length} hissede fiyat var.`);
     } else {
       setConnectionState('error');
-      addLog('Katalog taramasÄ±nda veri alÄ±namadÄ±.');
+      addLog('Katalog taramasında veri alınamadı.');
     }
+    fetchingRef.current = false;
     setIsFetching(false);
-  }, [isFetching, liveQuotes, addLog, registerPriceUpdate]);
+  }, [liveQuotes, addLog, registerPriceUpdate]);
 
   useEffect(() => {
     syncLivePrices();
@@ -758,12 +771,12 @@ export default function App() {
     return () => clearInterval(interval);
   }, [autoRefresh, syncLivePrices]);
 
-  const categories = ['TÃœMÃœ', 'BIST 30', 'BIST 100', ...Object.keys(BIST_SECTOR_GROUPS)];
+  const categories = ['TÜMÜ', 'BIST 30', 'BIST 100', ...Object.keys(BIST_SECTOR_GROUPS)];
 
   const getFilteredCatalogSymbols = () => {
     if (selectedCategory === 'BIST 30') return BIST_30_STOCKS;
     if (selectedCategory === 'BIST 100') return BIST_100_STOCKS;
-    if (selectedCategory !== 'TÃœMÃœ') {
+    if (selectedCategory !== 'TÜMÜ') {
       return ALL_BIST_STOCKS.filter(s => getStockCategory(s) === selectedCategory);
     }
     return ALL_BIST_STOCKS;
@@ -859,7 +872,7 @@ export default function App() {
   const handleSelectStock = (sym) => {
     const clean = sym.toUpperCase().trim().replace('.IS', '');
     setInspectedStock(clean);
-    if (!liveQuotes[clean]?.price && !isFetching) {
+    if (!liveQuotes[clean]?.price && !fetchingRef.current) {
       syncLivePrices([clean]);
     }
   };
@@ -873,7 +886,7 @@ export default function App() {
         ? p.favorites.filter(item => item !== clean)
         : [clean, ...p.favorites]
     }));
-    addLog(exists ? `${clean} izleme listesinden Ã§Ä±karÄ±ldÄ±.` : `${clean} izleme listesine eklendi.`);
+    addLog(exists ? `${clean} izleme listesinden çıkarıldı.` : `${clean} izleme listesine eklendi.`);
     if (!exists && !liveQuotes[clean]?.price) {
       syncLivePrices([clean]);
     }
@@ -883,10 +896,10 @@ export default function App() {
     const clean = sym.toUpperCase().trim().replace('.IS', '');
     setInspectedStock(clean);
     fillFormForSymbol(clean, true);
-    if (!liveQuotes[clean]?.price && !isFetching) {
+    if (!liveQuotes[clean]?.price && !fetchingRef.current) {
       syncLivePrices([clean]);
     }
-    addLog(`${clean} lot/alÄ±m formuna aktarÄ±ldÄ±.`);
+    addLog(`${clean} lot/alım formuna aktarıldı.`);
   };
 
   const handleAddHolding = (e) => {
@@ -941,7 +954,7 @@ export default function App() {
             : h
         )
       }));
-      addLog(`${cleanSym} (${formattedDate}) eklendi â€” Toplam: ${combinedQty} lot @ ort. â‚º${weightedAvg.toFixed(2)}.`);
+      addLog(`${cleanSym} (${formattedDate}) eklendi — Toplam: ${combinedQty} lot @ ort. ₺${weightedAvg.toFixed(2)}.`);
     } else {
       const newItem = {
         id: Date.now() + Math.random(),
@@ -960,7 +973,7 @@ export default function App() {
         ...p,
         holdings: [newItem, ...p.holdings]
       }));
-      addLog(`${cleanSym} (${formattedDate}) eklendi (${lot} lot @ â‚º${buy.toFixed(2)}).`);
+      addLog(`${cleanSym} (${formattedDate}) eklendi (${lot} lot @ ₺${buy.toFixed(2)}).`);
     }
 
     setSymbol('');
@@ -971,6 +984,14 @@ export default function App() {
     setTargetPct('');
     setStopPct('');
     setTradeNote('');
+  };
+
+  const handleDeleteHolding = (id, sym) => {
+    updateActivePortfolio((p) => ({
+      ...p,
+      holdings: p.holdings.filter(h => h.id !== id)
+    }));
+    addLog(`${sym} portföyden silindi.`);
   };
 
   const handleDeleteLotEntry = (holdingId, lotId) => {
@@ -1006,18 +1027,18 @@ export default function App() {
           : h
       )
     }));
-    addLog(`${targetHolding.symbol} iÃ§in tek tarihli alÄ±m kaydÄ± silindi, ortalama gÃ¼ncellendi.`);
+    addLog(`${targetHolding.symbol} için tek tarihli alım kaydı silindi, ortalama güncellendi.`);
   };
 
   const handleEditHoldingLevels = (item) => {
     const tInput = window.prompt(
-      `${item.symbol} iÃ§in yeni Hedef Fiyat (â‚º) gir (boÅŸ bÄ±rakÄ±lÄ±rsa kaldÄ±rÄ±lÄ±r):`,
+      `${item.symbol} için yeni Hedef Fiyat (₺) gir (boş bırakılırsa kaldırılır):`,
       item.targetPrice != null ? String(item.targetPrice) : ''
     );
     if (tInput === null) return;
 
     const sInput = window.prompt(
-      `${item.symbol} iÃ§in yeni Stop-Loss FiyatÄ± (â‚º) gir (boÅŸ bÄ±rakÄ±lÄ±rsa kaldÄ±rÄ±lÄ±r):`,
+      `${item.symbol} için yeni Stop-Loss Fiyatı (₺) gir (boş bırakılırsa kaldırılır):`,
       item.stopLoss != null ? String(item.stopLoss) : ''
     );
     if (sInput === null) return;
@@ -1026,7 +1047,7 @@ export default function App() {
     const newStop = sInput.trim() === '' ? null : parseFloat(sInput.replace(',', '.'));
 
     if ((newTarget !== null && isNaN(newTarget)) || (newStop !== null && isNaN(newStop))) {
-      addLog(`${item.symbol} iÃ§in geÃ§ersiz hedef/stop deÄŸeri girildi.`);
+      addLog(`${item.symbol} için geçersiz hedef/stop değeri girildi.`);
       return;
     }
 
@@ -1040,13 +1061,24 @@ export default function App() {
     }));
 
     addLog(
-      `${item.symbol} seviyeleri gÃ¼ncellendi â€” Hedef: ${newTarget != null ? `â‚º${newTarget.toFixed(2)}` : '-'}, Stop: ${newStop != null ? `â‚º${newStop.toFixed(2)}` : '-'}.`
+      `${item.symbol} seviyeleri güncellendi — Hedef: ${newTarget != null ? `₺${newTarget.toFixed(2)}` : '-'}, Stop: ${newStop != null ? `₺${newStop.toFixed(2)}` : '-'}.`
     );
+  };
+
+  const getEffectivePrice = (item) => {
+    if (typeof item.manualLivePrice === 'number' && !isNaN(item.manualLivePrice) && item.manualLivePrice > 0) {
+      return { price: item.manualLivePrice, label: 'Manuel' };
+    }
+    const q = liveQuotes[item.symbol];
+    if (q && typeof q.price === 'number' && q.price > 0) {
+      return { price: q.price, label: q.status === 'live' ? `Gecikmeli (${q.updatedAt})` : 'Son Çekilen' };
+    }
+    return { price: item.buyPrice, label: 'Alış Bazlı' };
   };
 
   const handlePartialSell = (item) => {
     const raw = window.prompt(
-      `${item.symbol} iÃ§in satÄ±lacak lot miktarÄ±nÄ± gir (Mevcut: ${item.quantity} lot):`,
+      `${item.symbol} için satılacak lot miktarını gir (Mevcut: ${item.quantity} lot):`,
       String(item.quantity >= 2 ? Math.floor(item.quantity / 2) : Number((item.quantity / 2).toFixed(2)))
     );
     if (!raw) return;
@@ -1062,7 +1094,7 @@ export default function App() {
         realizedPnL: (p.realizedPnL || 0) + realized,
         holdings: p.holdings.filter(h => h.id !== item.id)
       }));
-      addLog(`${item.symbol} tÃ¼m pozisyon (${item.quantity} lot) satÄ±ldÄ±. GerÃ§ekleÅŸen K/Z: ${realized >= 0 ? '+' : ''}â‚º${realized.toFixed(2)}.`);
+      addLog(`${item.symbol} tüm pozisyon (${item.quantity} lot) satıldı. Gerçekleşen K/Z: ${realized >= 0 ? '+' : ''}₺${realized.toFixed(2)}.`);
       return;
     }
 
@@ -1074,7 +1106,7 @@ export default function App() {
       realizedPnL: (p.realizedPnL || 0) + realized,
       holdings: p.holdings.map(h => h.id === item.id ? { ...h, quantity: remainingQty } : h)
     }));
-    addLog(`${item.symbol} ${sellQty} lot satÄ±ldÄ± (${remainingQty} lot kaldÄ±). GerÃ§ekleÅŸen K/Z: ${realized >= 0 ? '+' : ''}â‚º${realized.toFixed(2)}.`);
+    addLog(`${item.symbol} ${sellQty} lot satıldı (${remainingQty} lot kaldı). Gerçekleşen K/Z: ${realized >= 0 ? '+' : ''}₺${realized.toFixed(2)}.`);
   };
 
   const handleManualPriceOverride = (id, val) => {
@@ -1085,25 +1117,6 @@ export default function App() {
         h.id === id ? { ...h, manualLivePrice: isNaN(parsed) ? null : parsed } : h
       )
     }));
-  };
-
-  const handleDeleteHolding = (id, sym) => {
-    updateActivePortfolio((p) => ({
-      ...p,
-      holdings: p.holdings.filter(h => h.id !== id)
-    }));
-    addLog(`${sym} portfÃ¶yden silindi.`);
-  };
-
-  const getEffectivePrice = (item) => {
-    if (typeof item.manualLivePrice === 'number' && !isNaN(item.manualLivePrice) && item.manualLivePrice > 0) {
-      return { price: item.manualLivePrice, label: 'Manuel' };
-    }
-    const q = liveQuotes[item.symbol];
-    if (q && typeof q.price === 'number' && q.price > 0) {
-      return { price: q.price, label: q.status === 'live' ? `Gecikmeli (${q.updatedAt})` : 'Son Ã‡ekilen' };
-    }
-    return { price: item.buyPrice, label: 'AlÄ±ÅŸ BazlÄ±' };
   };
 
   const getAlarmState = (item, effectivePrice) => {
@@ -1143,16 +1156,16 @@ export default function App() {
         key: `${activePortfolio.id}_${item.id}_hitTarget`,
         symbol: item.symbol,
         type: 'hitTarget',
-        badge: 'Hedefe UlaÅŸtÄ±',
-        message: `GÃ¼ncel â‚º${currentPrice.toFixed(2)} â€” Hedef â‚º${item.targetPrice.toFixed(2)} aÅŸÄ±ldÄ±.`
+        badge: 'Hedefe Ulaştı',
+        message: `Güncel ₺${currentPrice.toFixed(2)} — Hedef ₺${item.targetPrice.toFixed(2)} aşıldı.`
       });
     } else if (alarm.nearTarget) {
       items.push({
         key: `${activePortfolio.id}_${item.id}_nearTarget`,
         symbol: item.symbol,
         type: 'nearTarget',
-        badge: `%${NEAR_THRESHOLD_PCT} YakÄ±n`,
-        message: `GÃ¼ncel â‚º${currentPrice.toFixed(2)} â€” Hedef â‚º${item.targetPrice.toFixed(2)} seviyesine yaklaÅŸtÄ±.`
+        badge: `%${NEAR_THRESHOLD_PCT} Yakın`,
+        message: `Güncel ₺${currentPrice.toFixed(2)} — Hedef ₺${item.targetPrice.toFixed(2)} seviyesine yaklaştı.`
       });
     }
 
@@ -1162,15 +1175,15 @@ export default function App() {
         symbol: item.symbol,
         type: 'hitStop',
         badge: 'Stop Seviyesinde',
-        message: `GÃ¼ncel â‚º${currentPrice.toFixed(2)} â€” Stop â‚º${item.stopLoss.toFixed(2)} altÄ±na indi.`
+        message: `Güncel ₺${currentPrice.toFixed(2)} — Stop ₺${item.stopLoss.toFixed(2)} altına indi.`
       });
     } else if (alarm.nearStop) {
       items.push({
         key: `${activePortfolio.id}_${item.id}_nearStop`,
         symbol: item.symbol,
         type: 'nearStop',
-        badge: `%${NEAR_THRESHOLD_PCT} YakÄ±n`,
-        message: `GÃ¼ncel â‚º${currentPrice.toFixed(2)} â€” Stop â‚º${item.stopLoss.toFixed(2)} seviyesine yaklaÅŸtÄ±.`
+        badge: `%${NEAR_THRESHOLD_PCT} Yakın`,
+        message: `Güncel ₺${currentPrice.toFixed(2)} — Stop ₺${item.stopLoss.toFixed(2)} seviyesine yaklaştı.`
       });
     }
 
@@ -1244,7 +1257,7 @@ export default function App() {
     a.download = `${activePortfolio.name.toLowerCase().replace(/\s+/g, '_')}_bistpro_portfoy.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    addLog(`${activePortfolio.name} CSV dosyasÄ± indirildi.`);
+    addLog(`${activePortfolio.name} CSV dosyası indirildi.`);
   };
 
   const handleExportJson = () => {
@@ -1260,7 +1273,7 @@ export default function App() {
     a.download = 'bistpro_portfoy_yedek.json';
     a.click();
     URL.revokeObjectURL(url);
-    addLog('TÃ¼m portfÃ¶yler JSON yedeÄŸi olarak indirildi.');
+    addLog('Tüm portföyler JSON yedeği olarak indirildi.');
   };
 
   const handleImportJson = (e) => {
@@ -1277,9 +1290,9 @@ export default function App() {
         if (parsed.liveQuotes && typeof parsed.liveQuotes === 'object') {
           setLiveQuotes(prev => ({ ...prev, ...parsed.liveQuotes }));
         }
-        addLog('JSON yedeÄŸi baÅŸarÄ±yla geri yÃ¼klendi.');
+        addLog('JSON yedeği başarıyla geri yüklendi.');
       } catch {
-        addLog('JSON dosyasÄ± okunamadÄ±, formatÄ± kontrol et.');
+        addLog('JSON dosyası okunamadı, formatı kontrol et.');
       }
     };
     reader.readAsText(file);
@@ -1340,79 +1353,6 @@ export default function App() {
     return true;
   });
 
-    const handleTradeSubmit = (e) => {
-    e.preventDefault();
-    const sym = (tradeSymbol || '').toUpperCase().trim().replace('.IS', '');
-    const qty = parseFloat(tradeQty);
-    const price = parseFloat(tradePrice);
-    if (!sym || Number.isNaN(qty) || qty <= 0 || Number.isNaN(price) || price <= 0) return;
-
-    const targetVal = parseFloat(tradeTarget);
-    const stopVal = parseFloat(tradeStop);
-
-    setPortfolios((prev) =>
-      prev.map((p) => {
-        if (p.id !== activePortfolio.id) return p;
-        const existing = p.holdings.find((h) => h.symbol === sym);
-
-        if (tradeSide === 'BUY') {
-          const nextHoldings = existing
-            ? p.holdings.map((h) => {
-                if (h.symbol !== sym) return h;
-                const totalQty = h.quantity + qty;
-                const avgPrice = (h.quantity * h.buyPrice + qty * price) / totalQty;
-                return {
-                  ...h,
-                  quantity: totalQty,
-                  buyPrice: Number(avgPrice.toFixed(2)),
-                  targetPrice: !Number.isNaN(targetVal) && targetVal > 0 ? targetVal : h.targetPrice,
-                  stopLoss: !Number.isNaN(stopVal) && stopVal > 0 ? stopVal : h.stopLoss
-                };
-              })
-            : [
-                ...p.holdings,
-                {
-                  symbol: sym,
-                  quantity: qty,
-                  buyPrice: price,
-                  targetPrice: !Number.isNaN(targetVal) && targetVal > 0 ? targetVal : null,
-                  stopLoss: !Number.isNaN(stopVal) && stopVal > 0 ? stopVal : null
-                }
-              ];
-          return { ...p, holdings: nextHoldings };
-        }
-
-        if (!existing) return p;
-        const sellQty = Math.min(existing.quantity, qty);
-        const realizedDelta = (price - existing.buyPrice) * sellQty;
-        const remainingQty = existing.quantity - sellQty;
-        const nextHoldings =
-          remainingQty > 0
-            ? p.holdings.map((h) => (h.symbol === sym ? { ...h, quantity: remainingQty } : h))
-            : p.holdings.filter((h) => h.symbol !== sym);
-
-        return {
-          ...p,
-          holdings: nextHoldings,
-          realizedPnL: Number(((p.realizedPnL || 0) + realizedDelta).toFixed(2))
-        };
-      })
-    );
-
-    setTradeQty('');
-    setTradePrice('');
-    syncLivePrices([sym]);
-  };
-
-  const filteredCatalog = useMemo(() => {
-    const q = catalogQuery.trim().toUpperCase();
-    return ALL_BIST_STOCKS.filter((sym) => {
-      const matchQuery = !q || sym.includes(q);
-      const matchSector = sectorFilter === 'TÜMÜ' || getStockCategory(sym) === sectorFilter;
-      return matchQuery && matchSector;
-    }).slice(0, 80);
-  }, [catalogQuery, sectorFilter]);
-
   const inspectedQuote = inspectedStock ? liveQuotes[inspectedStock] : null;
   const inspectedIsFav = inspectedStock ? favorites.includes(inspectedStock) : false;
   const inspectedHolding = inspectedStock ? holdings.find(h => h.symbol === inspectedStock) : null;
@@ -1443,14 +1383,14 @@ export default function App() {
                       : 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/30'
                 }`}>
                   {connectionState === 'live' ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
-                  {connectionState === 'live' ? 'Veri BaÄŸlÄ±' : connectionState === 'error' ? 'BaÄŸlantÄ± Yok' : 'BIST HazÄ±r'}
+                  {connectionState === 'live' ? 'Veri Bağlı' : connectionState === 'error' ? 'Bağlantı Yok' : 'BIST Hazır'}
                 </span>
                 <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                  <ShieldAlert className="w-3 h-3" /> Bilgilendirme AmaÃ§lÄ±dÄ±r â€¢ YatÄ±rÄ±m Tavsiyesi DeÄŸildir
+                  <ShieldAlert className="w-3 h-3" /> Bilgilendirme Amaçlıdır • Yatırım Tavsiyesi Değildir
                 </span>
               </div>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                Son Toplu GÃ¼ncelleme: {lastSyncTime} â€¢ Piyasa verileri gecikmeli/simÃ¼le olabilir.
+                Son Toplu Güncelleme: {lastSyncTime} • Piyasa verileri gecikmeli/simüle olabilir.
               </p>
             </div>
           </div>
@@ -1464,10 +1404,10 @@ export default function App() {
                   ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border-cyan-500/40'
                   : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
               }`}
-              title="AnlÄ±k tik hareketi ve yeÅŸil/kÄ±rmÄ±zÄ± sinyal"
+              title="Anlık tik hareketi ve yeşil/kırmızı sinyal"
             >
               <Activity className="w-3.5 h-3.5" />
-              <span>{liveTickStream ? 'AnlÄ±k AkÄ±ÅŸ: AÃ§Ä±k' : 'AnlÄ±k AkÄ±ÅŸ: KapalÄ±'}</span>
+              <span>{liveTickStream ? 'Anlık Akış: Açık' : 'Anlık Akış: Kapalı'}</span>
             </button>
 
             <button
@@ -1478,10 +1418,10 @@ export default function App() {
                   ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40'
                   : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
               }`}
-              title="10 saniyede bir otomatik gÃ¼ncelle"
+              title="10 saniyede bir otomatik güncelle"
             >
               <Timer className="w-3.5 h-3.5" />
-              <span>{autoRefresh ? 'Oto: 10sn AÃ§Ä±k' : 'Oto Yenile'}</span>
+              <span>{autoRefresh ? 'Oto: 10sn Açık' : 'Oto Yenile'}</span>
             </button>
 
             <button
@@ -1491,7 +1431,7 @@ export default function App() {
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white dark:text-slate-950 transition shadow-sm cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-              <span>{isFetching ? 'Ã‡ekiliyor...' : 'PortfÃ¶y & Favorileri Ã‡ek'}</span>
+              <span>{isFetching ? 'Çekiliyor...' : 'Portföy & Favorileri Çek'}</span>
             </button>
 
             <div className="relative" ref={notificationRef}>
@@ -1533,7 +1473,7 @@ export default function App() {
                         }
                         className="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 hover:underline cursor-pointer"
                       >
-                        TÃ¼mÃ¼nÃ¼ Okundu Yap
+                        Tümünü Okundu Yap
                       </button>
                     )}
                   </div>
@@ -1597,7 +1537,7 @@ export default function App() {
                   {logs.length > 0 && (
                     <div className="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60">
                       <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">
-                        Son Ä°ÅŸlem KaydÄ±
+                        Son İşlem Kaydı
                       </div>
                       <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300 gap-2">
                         <span className="truncate">{logs[0].text}</span>
@@ -1613,7 +1553,7 @@ export default function App() {
               type="button"
               onClick={() => setDarkMode(!darkMode)}
               className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500 transition cursor-pointer"
-              title={darkMode ? 'AÃ§Ä±k Moda GeÃ§' : 'Koyu Moda GeÃ§'}
+              title={darkMode ? 'Açık Moda Geç' : 'Koyu Moda Geç'}
             >
               {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
             </button>
@@ -1682,7 +1622,7 @@ export default function App() {
                             setPortfolioNameDraft(port.name);
                           }}
                           className="opacity-80 hover:opacity-100 cursor-pointer ml-1"
-                          title="PortfÃ¶y adÄ±nÄ± dÃ¼zenle"
+                          title="Portföy adını düzenle"
                         >
                           <Edit3 className="w-3 h-3" />
                         </button>
@@ -1692,7 +1632,7 @@ export default function App() {
                           type="button"
                           onClick={() => handleDeletePortfolio(port.id)}
                           className="opacity-70 hover:opacity-100 cursor-pointer ml-0.5"
-                          title="PortfÃ¶yÃ¼ sil"
+                          title="Portföyü sil"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -1708,7 +1648,7 @@ export default function App() {
               onClick={handleCreatePortfolio}
               className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/20 transition cursor-pointer"
             >
-              <FolderPlus className="w-3.5 h-3.5" /> Yeni PortfÃ¶y Ekle
+              <FolderPlus className="w-3.5 h-3.5" /> Yeni Portföy Ekle
             </button>
           </div>
 
@@ -1717,7 +1657,7 @@ export default function App() {
               type="button"
               onClick={handleExportCsv}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 transition cursor-pointer"
-              title="Aktif portfÃ¶yÃ¼ CSV olarak indir"
+              title="Aktif portföyü CSV olarak indir"
             >
               <Download className="w-3 h-3 text-emerald-500" /> CSV
             </button>
@@ -1725,7 +1665,7 @@ export default function App() {
               type="button"
               onClick={handleExportJson}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 transition cursor-pointer"
-              title="TÃ¼m portfÃ¶yleri JSON olarak yedekle"
+              title="Tüm portföyleri JSON olarak yedekle"
             >
               <Download className="w-3 h-3 text-cyan-500" /> JSON Yedek
             </button>
@@ -1733,9 +1673,9 @@ export default function App() {
               type="button"
               onClick={() => importInputRef.current?.click()}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 transition cursor-pointer"
-              title="JSON yedeÄŸini geri yÃ¼kle"
+              title="JSON yedeğini geri yükle"
             >
-              <Upload className="w-3 h-3 text-amber-500" /> YÃ¼kle
+              <Upload className="w-3 h-3 text-amber-500" /> Yükle
             </button>
             <input
               ref={importInputRef}
@@ -1762,7 +1702,7 @@ export default function App() {
                 </span>
                 {inspectedHolding && (
                   <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
-                    PortfÃ¶yde: {inspectedHolding.quantity} lot @ â‚º{inspectedHolding.buyPrice.toFixed(2)}
+                    Portföyde: {inspectedHolding.quantity} lot @ ₺{inspectedHolding.buyPrice.toFixed(2)}
                   </span>
                 )}
               </div>
@@ -1770,7 +1710,7 @@ export default function App() {
               {typeof inspectedQuote?.price === 'number' && inspectedQuote.price > 0 ? (
                 <div className="flex items-center gap-4 pl-2 border-l border-slate-200 dark:border-slate-800">
                   <div>
-                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 block">GÃ¼ncel Fiyat</span>
+                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 block">Güncel Fiyat</span>
                     <span
                       className={`text-lg font-extrabold px-1.5 py-0.5 rounded inline-flex items-center gap-1 transition-colors duration-200 ${
                         inspectedTick === 'up'
@@ -1780,13 +1720,13 @@ export default function App() {
                             : 'text-cyan-600 dark:text-cyan-400'
                       }`}
                     >
-                      <span>â‚º{inspectedQuote.price.toFixed(2)}</span>
-                      {inspectedTick === 'up' && <span className="text-xs">â–²</span>}
-                      {inspectedTick === 'down' && <span className="text-xs">â–¼</span>}
+                      <span>₺{inspectedQuote.price.toFixed(2)}</span>
+                      {inspectedTick === 'up' && <span className="text-xs">▲</span>}
+                      {inspectedTick === 'down' && <span className="text-xs">▼</span>}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 block">GÃ¼nlÃ¼k DeÄŸiÅŸim</span>
+                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 block">Günlük Değişim</span>
                     <span className={`text-sm font-bold ${(inspectedQuote.change || 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                       {(inspectedQuote.change || 0) >= 0 ? '+' : ''}%{(inspectedQuote.change || 0).toFixed(2)}
                     </span>
@@ -1806,7 +1746,7 @@ export default function App() {
                 </div>
               ) : (
                 <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold">
-                  {isFetching ? `${inspectedStock} fiyatÄ± Ã§ekiliyor...` : 'Fiyat henÃ¼z Ã§ekilmedi'}
+                  {isFetching ? `${inspectedStock} fiyatı çekiliyor...` : 'Fiyat henüz çekilmedi'}
                 </span>
               )}
             </div>
@@ -1831,7 +1771,7 @@ export default function App() {
                 disabled={isFetching}
                 className="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 cursor-pointer"
               >
-                FiyatÄ±nÄ± Ã‡ek
+                Fiyatını Çek
               </button>
 
               <button
@@ -1846,7 +1786,7 @@ export default function App() {
                 type="button"
                 onClick={() => setInspectedStock(null)}
                 className="p-1.5 text-slate-500 hover:text-rose-500 cursor-pointer"
-                title="Sabit seÃ§imi kapat"
+                title="Sabit seçimi kapat"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1860,38 +1800,38 @@ export default function App() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">GÃ¼ncel PortfÃ¶y DeÄŸeri</span>
+              <span className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">Güncel Portföy Değeri</span>
               <Wallet className="w-4 h-4 text-cyan-500" />
             </div>
             <div className="text-2xl font-extrabold mt-2.5 tracking-tight text-slate-900 dark:text-white">
-              â‚º{totalCurrentValue.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              ₺{totalCurrentValue.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              AlÄ±nan Maliyet: <span className="font-semibold text-slate-700 dark:text-slate-200">â‚º{totalCost.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              Alınan Maliyet: <span className="font-semibold text-slate-700 dark:text-slate-200">₺{totalCost.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">AÃ§Ä±k Pozisyon K / Z</span>
+              <span className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">Açık Pozisyon K / Z</span>
               {totalPnL >= 0
                 ? <TrendingUp className="w-4 h-4 text-emerald-500" />
                 : <TrendingDown className="w-4 h-4 text-rose-500" />}
             </div>
             <div className={`text-2xl font-extrabold mt-2.5 tracking-tight ${totalPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-              {totalPnL >= 0 ? '+' : ''}â‚º{totalPnL.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              {totalPnL >= 0 ? '+' : ''}₺{totalPnL.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              GerÃ§ekleÅŸen K/Z:{' '}
+              Gerçekleşen K/Z:{' '}
               <span className={`font-semibold ${realizedPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                {realizedPnL >= 0 ? '+' : ''}â‚º{realizedPnL.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                {realizedPnL >= 0 ? '+' : ''}₺{realizedPnL.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">Getiri OranÄ±</span>
+              <span className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">Getiri Oranı</span>
               <span className={`text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5 ${
                 totalPnL >= 0 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
               }`}>
@@ -1913,10 +1853,10 @@ export default function App() {
               <AlertTriangle className={`w-4 h-4 ${activeAlertsCount > 0 ? 'text-amber-400' : 'text-slate-400'}`} />
             </div>
             <div className="text-2xl font-extrabold mt-2.5 tracking-tight text-amber-500">
-              {activeAlertsCount} Aktif / YakÄ±n
+              {activeAlertsCount} Aktif / Yakın
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Tetiklenen veya %{NEAR_THRESHOLD_PCT} yaklaÅŸanlar
+              Tetiklenen veya %{NEAR_THRESHOLD_PCT} yaklaşanlar
             </div>
           </div>
         </div>
@@ -1926,17 +1866,17 @@ export default function App() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-extrabold uppercase tracking-wider flex items-center gap-2 text-slate-800 dark:text-slate-100">
                 <PieChart className="w-4 h-4 text-emerald-500" />
-                {activePortfolio.name} â€” SektÃ¶r & Hisse Getiri DaÄŸÄ±lÄ±mÄ±
+                {activePortfolio.name} — Sektör & Hisse Getiri Dağılımı
               </h2>
               <div className="flex items-center gap-3 text-xs">
                 {portfolioAnalytics.bestStock && (
                   <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
-                    En Ä°yi: {portfolioAnalytics.bestStock.symbol} ({portfolioAnalytics.bestStock.pct >= 0 ? '+' : ''}%{portfolioAnalytics.bestStock.pct.toFixed(2)})
+                    En İyi: {portfolioAnalytics.bestStock.symbol} ({portfolioAnalytics.bestStock.pct >= 0 ? '+' : ''}%{portfolioAnalytics.bestStock.pct.toFixed(2)})
                   </span>
                 )}
                 {portfolioAnalytics.worstStock && (
                   <span className="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold">
-                    En DÃ¼ÅŸÃ¼k: {portfolioAnalytics.worstStock.symbol} ({portfolioAnalytics.worstStock.pct >= 0 ? '+' : ''}%{portfolioAnalytics.worstStock.pct.toFixed(2)})
+                    En Düşük: {portfolioAnalytics.worstStock.symbol} ({portfolioAnalytics.worstStock.pct >= 0 ? '+' : ''}%{portfolioAnalytics.worstStock.pct.toFixed(2)})
                   </span>
                 )}
               </div>
@@ -1944,13 +1884,13 @@ export default function App() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <div className="space-y-2.5">
-                <div className="text-xs font-bold uppercase text-slate-500 dark:text-slate-300">SektÃ¶rel AÄŸÄ±rlÄ±k PayÄ±</div>
+                <div className="text-xs font-bold uppercase text-slate-500 dark:text-slate-300">Sektörel Ağırlık Payı</div>
                 {portfolioAnalytics.sectorBreakdown.map((sec) => (
                   <div key={sec.sector} className="space-y-1">
                     <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100">
                       <span>{sec.sector}</span>
                       <span className="text-emerald-600 dark:text-emerald-400">
-                        %{sec.weight.toFixed(1)} <span className="text-slate-500 dark:text-slate-400 font-normal">(â‚º{sec.value.toLocaleString('tr-TR', { maximumFractionDigits: 0 })})</span>
+                        %{sec.weight.toFixed(1)} <span className="text-slate-500 dark:text-slate-400 font-normal">(₺{sec.value.toLocaleString('tr-TR', { maximumFractionDigits: 0 })})</span>
                       </span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -1964,7 +1904,7 @@ export default function App() {
               </div>
 
               <div className="space-y-2.5">
-                <div className="text-xs font-bold uppercase text-slate-500 dark:text-slate-300">Hisse BazlÄ± Getiri (%)</div>
+                <div className="text-xs font-bold uppercase text-slate-500 dark:text-slate-300">Hisse Bazlı Getiri (%)</div>
                 {portfolioAnalytics.performanceBars.map((bar) => {
                   const pos = bar.pct >= 0;
                   return (
@@ -1975,7 +1915,7 @@ export default function App() {
                           <span>{bar.symbol}</span>
                         </span>
                         <span className={pos ? 'text-emerald-500' : 'text-rose-500'}>
-                          {pos ? '+' : ''}%{bar.pct.toFixed(2)} ({pos ? '+' : ''}â‚º{bar.pnl.toFixed(0)})
+                          {pos ? '+' : ''}%{bar.pct.toFixed(2)} ({pos ? '+' : ''}₺{bar.pnl.toFixed(0)})
                         </span>
                       </div>
                       <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -1996,7 +1936,7 @@ export default function App() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-extrabold uppercase tracking-wider flex items-center gap-2 text-amber-500">
               <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-              Ä°zleme Listem â€” Favori Hisseler ({favorites.length})
+              İzleme Listem — Favori Hisseler ({favorites.length})
             </h2>
             <button
               type="button"
@@ -2005,13 +1945,13 @@ export default function App() {
               className="text-xs font-bold text-amber-500 hover:underline flex items-center gap-1 cursor-pointer"
             >
               <RefreshCw className={`w-3 h-3 ${isFetching ? 'animate-spin' : ''}`} />
-              TÃ¼m Favorileri Tek Seferde GÃ¼ncelle
+              Tüm Favorileri Tek Seferde Güncelle
             </button>
           </div>
 
           {favorites.length === 0 ? (
             <div className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center bg-slate-50 dark:bg-slate-950/50 rounded-xl">
-              Ä°zleme listende henÃ¼z hisse yok. AÅŸaÄŸÄ±daki katalogdan Ã¼zerine gelip yÄ±ldÄ±za tÄ±klayarak ekleyebilirsin.
+              İzleme listende henüz hisse yok. Aşağıdaki katalogdan üzerine gelip yıldıza tıklayarak ekleyebilirsin.
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 gap-2.5">
@@ -2050,7 +1990,7 @@ export default function App() {
                           toggleFavorite(sym);
                         }}
                         className="text-amber-400 hover:text-rose-400 transition cursor-pointer shrink-0"
-                        title="Ä°zleme listesinden Ã§Ä±kar"
+                        title="İzleme listesinden çıkar"
                       >
                         <Star className="w-3.5 h-3.5 fill-amber-400" />
                       </button>
@@ -2077,7 +2017,7 @@ export default function App() {
                                   : 'text-cyan-600 dark:text-cyan-400'
                             }`}
                           >
-                            â‚º{quote.price.toFixed(2)} {tickDir === 'up' ? 'â–²' : tickDir === 'down' ? 'â–¼' : ''}
+                            ₺{quote.price.toFixed(2)} {tickDir === 'up' ? '▲' : tickDir === 'down' ? '▼' : ''}
                           </span>
                           <span className={`font-bold ${isPos ? 'text-emerald-500' : 'text-rose-500'}`}>
                             {isPos ? '+' : ''}%{(quote.change || 0).toFixed(2)}
@@ -2085,7 +2025,7 @@ export default function App() {
                         </>
                       ) : (
                         <span className="text-[10px] text-amber-500">
-                          {isFetching ? 'Ã‡ekiliyor...' : 'TÄ±kla / Ã‡ek'}
+                          {isFetching ? 'Çekiliyor...' : 'Tıkla / Çek'}
                         </span>
                       )}
                     </div>
@@ -2097,59 +2037,53 @@ export default function App() {
         </section>
 
         <section className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-extrabold uppercase tracking-wider flex items-center gap-2 text-slate-800 dark:text-slate-100">
-                <Layers className="w-4 h-4 text-cyan-500" />
-                BIST Hisse Kategorileri ({filteredBistStocks.length} Hisse â€¢ {pricedCatalogCount}/{ALL_BIST_STOCKS.length} Fiyat YÃ¼klÃ¼)
+                <Layers className="w-4 h-4 text-emerald-500" /> BIST Katalogu ({filteredBistStocks.length} / {ALL_BIST_STOCKS.length})
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                Hisseye tÄ±kladÄ±ÄŸÄ±nda Ã¼st Ã§ubukta adÄ±nÄ± ve gÃ¼ncel fiyatÄ±nÄ± gÃ¶rebilir; istersen â€œLot Formuna Aktarâ€ ile forma taÅŸÄ±yabilirsin.
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Fiyatlı hisse: {pricedCatalogCount} • İncelemek için hisseye tıkla, favori için yıldıza bas.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={catalogSearch}
+                  onChange={(e) => setCatalogSearch(e.target.value)}
+                  placeholder="Sembol ara..."
+                  className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
               <button
                 type="button"
                 onClick={syncAllCatalogPrices}
                 disabled={isFetching}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border border-cyan-500/40 hover:bg-cyan-500/25 disabled:opacity-50 transition cursor-pointer"
+                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 cursor-pointer"
               >
-                {isFetching && scanProgress ? scanProgress : isFetching ? 'Ã‡ekiliyor...' : 'TÃ¼m KataloÄŸu Ã‡ek'}
+                {scanProgress || 'Katalogu Tara'}
               </button>
-
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Hisse ara (THYAO, ASELS)..."
-                  value={catalogSearch}
-                  onChange={(e) => setCatalogSearch(e.target.value)}
-                  className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500 w-48 uppercase"
-                />
-              </div>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            {categories.map((cat) => {
-              const active = selectedCategory === cat;
-              const badge = cat === 'BIST 30' ? ' (30)' : cat === 'BIST 100' ? ' (100)' : '';
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                    active
-                      ? 'bg-emerald-500 text-white dark:text-slate-950 border-emerald-500 shadow-sm'
-                      : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-500/50'
-                  }`}
-                >
-                  {cat}{badge}
-                </button>
-              );
-            })}
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`shrink-0 px-3 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                  selectedCategory === cat
+                    ? 'bg-emerald-500 text-white dark:text-slate-950 border-emerald-500'
+                    : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-500/50'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9 xl:grid-cols-11 gap-2 max-h-64 overflow-y-auto pr-1">
@@ -2194,7 +2128,7 @@ export default function App() {
                           ? 'opacity-100 text-amber-400'
                           : 'opacity-0 group-hover:opacity-100 text-slate-400 hover:text-amber-400'
                       }`}
-                      title={isFav ? 'Ä°zleme listesinden Ã§Ä±kar' : 'Ä°zleme listesine ekle'}
+                      title={isFav ? 'İzleme listesinden çıkar' : 'İzleme listesine ekle'}
                     >
                       <Star className={`w-3 h-3 ${isFav ? 'fill-amber-400 text-amber-400' : ''}`} />
                     </button>
@@ -2211,7 +2145,7 @@ export default function App() {
                               : 'text-cyan-600 dark:text-cyan-400'
                         }`}
                       >
-                        â‚º{quote.price.toFixed(2)} {tickDir === 'up' ? 'â–²' : tickDir === 'down' ? 'â–¼' : ''}
+                        ₺{quote.price.toFixed(2)} {tickDir === 'up' ? '▲' : tickDir === 'down' ? '▼' : ''}
                       </span>
                     ) : (
                       <span className="truncate">{getStockCategory(sym).split(' ')[0]}</span>
@@ -2231,7 +2165,7 @@ export default function App() {
           >
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-extrabold uppercase tracking-wider flex items-center gap-2 text-slate-800 dark:text-slate-100">
-                <Plus className="w-4 h-4 text-emerald-500" /> {activePortfolio.name} â€” Hisse / Lot Ekle
+                <Plus className="w-4 h-4 text-emerald-500" /> {activePortfolio.name} — Hisse / Lot Ekle
               </h2>
               {symbol && (
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
@@ -2244,7 +2178,7 @@ export default function App() {
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Hisse Kodu</label>
               <input
                 type="text"
-                placeholder="Ã–rn: THYAO, ASELS, ASTOR"
+                placeholder="Örn: THYAO, ASELS, ASTOR"
                 value={symbol}
                 onChange={(e) => {
                   const val = e.target.value.toUpperCase().replace('.IS', '');
@@ -2273,7 +2207,7 @@ export default function App() {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">AlÄ±ÅŸ FiyatÄ± (â‚º)</label>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Alış Fiyatı (₺)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -2288,7 +2222,7 @@ export default function App() {
 
             <div>
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mb-1">
-                <Calendar className="w-3.5 h-3.5 text-cyan-500" /> AlÄ±m Tarihi
+                <Calendar className="w-3.5 h-3.5 text-cyan-500" /> Alım Tarihi
               </label>
               <input
                 type="date"
@@ -2300,12 +2234,12 @@ export default function App() {
 
             <div>
               <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mb-1">
-                <StickyNote className="w-3.5 h-3.5 text-amber-500" /> Ä°ÅŸlem Notu (Opsiyonel)
+                <StickyNote className="w-3.5 h-3.5 text-amber-500" /> İşlem Notu (Opsiyonel)
               </label>
               <input
                 type="text"
                 maxLength={120}
-                placeholder="Ã–rn: BilanÃ§o beklentisi, kademeli 1. alÄ±m, destek tepkisi..."
+                placeholder="Örn: Bilanço beklentisi, kademeli 1. alım, destek tepkisi..."
                 value={tradeNote}
                 onChange={(e) => setTradeNote(e.target.value)}
                 className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-500"
@@ -2315,9 +2249,9 @@ export default function App() {
             <div className="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 rounded-xl p-3 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
-                  Hedef & Stop (% veya â‚º)
+                  Hedef & Stop (% veya ₺)
                 </span>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400">Otomatik hesaplanÄ±r</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">Otomatik hesaplanır</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2339,7 +2273,7 @@ export default function App() {
                   <input
                     type="number"
                     step="0.01"
-                    placeholder="Hedef Fiyat (â‚º)"
+                    placeholder="Hedef Fiyat (₺)"
                     value={targetPrice}
                     onChange={(e) => handleTargetPriceChange(e.target.value)}
                     className="w-full min-w-0 bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
@@ -2393,19 +2327,19 @@ export default function App() {
               type="submit"
               className="w-full bg-emerald-500 hover:bg-emerald-600 text-white dark:text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition cursor-pointer shadow-sm"
             >
-              {activePortfolio.name}'ne Ekle
+              {activePortfolio.name}&apos;ne Ekle
             </button>
           </form>
 
           <div className="lg:col-span-8 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
             <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">
-                {activePortfolio.name} â€” AÃ§Ä±k Pozisyonlar
+                {activePortfolio.name} — Açık Pozisyonlar
               </h2>
               <div className="flex items-center gap-1.5">
                 {[
-                  { key: 'ALL', label: 'TÃ¼mÃ¼' },
-                  { key: 'PROFIT', label: 'KÃ¢rda' },
+                  { key: 'ALL', label: 'Tümü' },
+                  { key: 'PROFIT', label: 'Kârda' },
                   { key: 'LOSS', label: 'Zararda' },
                   { key: 'ALERT', label: 'Hedef / Stop' }
                 ].map((tab) => (
@@ -2432,16 +2366,16 @@ export default function App() {
                     <th className="py-3 px-4">Hisse</th>
                     <th className="py-3 px-3">Lot / Ort.</th>
                     <th className="py-3 px-3">Trend & Fiyat</th>
-                    <th className="py-3 px-3">K / Z (â‚º / %)</th>
+                    <th className="py-3 px-3">K / Z (₺ / %)</th>
                     <th className="py-3 px-3">Hedef / Stop</th>
-                    <th className="py-3 px-4 text-right">Ä°ÅŸlem</th>
+                    <th className="py-3 px-4 text-right">İşlem</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70 text-sm">
                   {filteredHoldings.length === 0 ? (
                     <tr>
                       <td colSpan="6" className="py-10 text-center text-slate-500 dark:text-slate-400 text-xs">
-                        {activePortfolio.name} iÃ§inde bu filtreye uygun pozisyon bulunmuyor.
+                        {activePortfolio.name} içinde bu filtreye uygun pozisyon bulunmuyor.
                       </td>
                     </tr>
                   ) : (
@@ -2481,7 +2415,7 @@ export default function App() {
                                   {item.symbol}
                                 </button>
                                 <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                                  {getStockCategory(item.symbol)} â€¢ {item.date}
+                                  {getStockCategory(item.symbol)} • {item.date}
                                 </div>
                                 {item.note && (
                                   <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 max-w-[180px] truncate" title={item.note}>
@@ -2495,7 +2429,7 @@ export default function App() {
 
                           <td className="py-3.5 px-3">
                             <div className="font-bold text-slate-800 dark:text-slate-100">{item.quantity} lot</div>
-                            <div className="text-xs text-slate-500 dark:text-slate-400">@ â‚º{item.buyPrice.toFixed(2)}</div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400">@ ₺{item.buyPrice.toFixed(2)}</div>
                           </td>
 
                           <td className="py-3.5 px-3">
@@ -2515,9 +2449,9 @@ export default function App() {
                                       : 'text-cyan-600 dark:text-cyan-400'
                                 }`}
                               >
-                                <span>â‚º{currentPrice.toFixed(2)}</span>
-                                {tickDir === 'up' && <span className="text-[10px]">â–²</span>}
-                                {tickDir === 'down' && <span className="text-[10px]">â–¼</span>}
+                                <span>₺{currentPrice.toFixed(2)}</span>
+                                {tickDir === 'up' && <span className="text-[10px]">▲</span>}
+                                {tickDir === 'down' && <span className="text-[10px]">▼</span>}
                               </span>
                               <input
                                 type="number"
@@ -2526,7 +2460,7 @@ export default function App() {
                                 value={item.manualLivePrice ?? ''}
                                 onChange={(e) => handleManualPriceOverride(item.id, e.target.value)}
                                 className="w-20 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-cyan-500"
-                                title="Ä°stersen manuel fiyat gir"
+                                title="İstersen manuel fiyat gir"
                               />
                             </div>
                             <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{priceLabel}</div>
@@ -2534,7 +2468,7 @@ export default function App() {
 
                           <td className="py-3.5 px-3">
                             <div className={`font-extrabold ${isProfit ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                              {isProfit ? '+' : ''}â‚º{pnl.toFixed(2)}
+                              {isProfit ? '+' : ''}₺{pnl.toFixed(2)}
                             </div>
                             <div className={`text-xs font-semibold ${isProfit ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                               {isProfit ? '+' : ''}%{pnlPct}
@@ -2544,17 +2478,17 @@ export default function App() {
                           <td className="py-3.5 px-3 text-xs space-y-1">
                             <div className="flex items-center gap-1.5">
                               <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                                H: {item.targetPrice ? `â‚º${item.targetPrice.toFixed(2)}` : '-'}
+                                H: {item.targetPrice ? `₺${item.targetPrice.toFixed(2)}` : '-'}
                               </span>
                               <span className="text-slate-400">/</span>
                               <span className="text-rose-600 dark:text-rose-400 font-semibold">
-                                S: {item.stopLoss ? `â‚º${item.stopLoss.toFixed(2)}` : '-'}
+                                S: {item.stopLoss ? `₺${item.stopLoss.toFixed(2)}` : '-'}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleEditHoldingLevels(item)}
                                 className="p-1 rounded-md text-slate-400 hover:text-cyan-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-                                title="Hedef ve Stop seviyelerini dÃ¼zenle"
+                                title="Hedef ve Stop seviyelerini düzenle"
                               >
                                 <Edit3 className="w-3 h-3" />
                               </button>
@@ -2562,7 +2496,7 @@ export default function App() {
 
                             {alarm.hitTarget && (
                               <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40">
-                                <CheckCircle2 className="w-3 h-3" /> Hedefe UlaÅŸtÄ±!
+                                <CheckCircle2 className="w-3 h-3" /> Hedefe Ulaştı!
                               </span>
                             )}
                             {alarm.hitStop && (
@@ -2572,12 +2506,12 @@ export default function App() {
                             )}
                             {alarm.nearTarget && (
                               <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/40">
-                                <BellRing className="w-3 h-3" /> Hedefe %{NEAR_THRESHOLD_PCT} YakÄ±n
+                                <BellRing className="w-3 h-3" /> Hedefe %{NEAR_THRESHOLD_PCT} Yakın
                               </span>
                             )}
                             {alarm.nearStop && (
                               <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/40">
-                                <BellRing className="w-3 h-3" /> Stopa %{NEAR_THRESHOLD_PCT} YakÄ±n
+                                <BellRing className="w-3 h-3" /> Stopa %{NEAR_THRESHOLD_PCT} Yakın
                               </span>
                             )}
                           </td>
@@ -2588,7 +2522,7 @@ export default function App() {
                                 type="button"
                                 onClick={() => handlePartialSell(item)}
                                 className="px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition cursor-pointer inline-flex items-center gap-1"
-                                title="KÄ±smi veya Tam SatÄ±ÅŸ Yap"
+                                title="Kısmi veya Tam Satış Yap"
                               >
                                 <MinusCircle className="w-3.5 h-3.5" /> Sat
                               </button>
@@ -2616,7 +2550,7 @@ export default function App() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-extrabold uppercase tracking-wider flex items-center gap-2 text-slate-800 dark:text-slate-100">
               <Calendar className="w-4 h-4 text-cyan-500" />
-              {activePortfolio.name} â€” Tarihli Lot AlÄ±m GeÃ§miÅŸi ({filteredLotEntries.length} KayÄ±t)
+              {activePortfolio.name} — Tarihli Lot Alım Geçmişi ({filteredLotEntries.length} Kayıt)
             </h2>
 
             <div className="flex items-center gap-1.5 overflow-x-auto">
@@ -2629,7 +2563,7 @@ export default function App() {
                     : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400'
                 }`}
               >
-                TÃ¼mÃ¼
+                Tümü
               </button>
               {holdings.map((h) => (
                 <button
@@ -2650,7 +2584,7 @@ export default function App() {
 
           {filteredLotEntries.length === 0 ? (
             <div className="text-xs text-slate-500 dark:text-slate-400 py-5 text-center bg-slate-50 dark:bg-slate-950/50 rounded-xl">
-              HenÃ¼z tarihli lot alÄ±m kaydÄ± bulunmuyor.
+              Henüz tarihli lot alım kaydı bulunmuyor.
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -2659,12 +2593,12 @@ export default function App() {
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/60">
                     <th className="py-2.5 px-3">Tarih</th>
                     <th className="py-2.5 px-3">Hisse</th>
-                    <th className="py-2.5 px-3">AlÄ±nan Lot</th>
-                    <th className="py-2.5 px-3">AlÄ±ÅŸ FiyatÄ±</th>
-                    <th className="py-2.5 px-3">AlÄ±m TutarÄ±</th>
-                    <th className="py-2.5 px-3">GÃ¼ncel K / Z</th>
+                    <th className="py-2.5 px-3">Alınan Lot</th>
+                    <th className="py-2.5 px-3">Alış Fiyatı</th>
+                    <th className="py-2.5 px-3">Alım Tutarı</th>
+                    <th className="py-2.5 px-3">Güncel K / Z</th>
                     <th className="py-2.5 px-3">Not</th>
-                    <th className="py-2.5 px-3 text-right">KayÄ±t</th>
+                    <th className="py-2.5 px-3 text-right">Kayıt</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
@@ -2686,23 +2620,23 @@ export default function App() {
                           {entry.quantity} lot
                         </td>
                         <td className="py-2.5 px-3 text-slate-700 dark:text-slate-200">
-                          â‚º{entry.buyPrice.toFixed(2)}
+                          ₺{entry.buyPrice.toFixed(2)}
                         </td>
                         <td className="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-100">
-                          â‚º{lotCost.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          ₺{lotCost.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </td>
                         <td className={`py-2.5 px-3 font-bold ${pos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                          {pos ? '+' : ''}â‚º{entry.entryPnl.toFixed(2)} ({pos ? '+' : ''}%{entry.entryPnlPct.toFixed(2)})
+                          {pos ? '+' : ''}₺{entry.entryPnl.toFixed(2)} ({pos ? '+' : ''}%{entry.entryPnlPct.toFixed(2)})
                         </td>
                         <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300 max-w-[220px] truncate" title={entry.note || ''}>
-                          {entry.note || <span className="text-slate-400">â€”</span>}
+                          {entry.note || <span className="text-slate-400">—</span>}
                         </td>
                         <td className="py-2.5 px-3 text-right">
                           <button
                             type="button"
                             onClick={() => handleDeleteLotEntry(entry.holdingId, entry.id)}
                             className="text-slate-400 hover:text-rose-500 p-1 cursor-pointer"
-                            title="Bu alÄ±m kaydÄ±nÄ± sil"
+                            title="Bu alım kaydını sil"
                           >
                             <Trash2 className="w-3.5 h-3.5 inline" />
                           </button>
@@ -2718,239 +2652,30 @@ export default function App() {
 
         <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-2">
-            <History className="w-3.5 h-3.5 text-cyan-500" /> {activePortfolio.name} â€” Ä°ÅŸlem & Fiyat GÃ¼ncelleme GÃ¼nlÃ¼ÄŸÃ¼
+            <History className="w-3.5 h-3.5 text-cyan-500" /> {activePortfolio.name} — İşlem & Fiyat Güncelleme Günlüğü
           </h2>
-          <div className="space-y-1.5 max-h-40 overflow-y-auto text-xs">
-            {logs.map((log) => (
-              <div key={log.id} className="flex items-center justify-between text-slate-700 dark:text-slate-300 py-1.5 border-b border-slate-100 dark:border-slate-800/60 last:border-none">
-                <span>{log.text}</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 shrink-0 ml-4">{log.time}</span>
-              </div>
-            ))}
-          </div>
+          {logs.length === 0 ? (
+            <div className="text-xs text-slate-500 dark:text-slate-400">Henüz kayıtlı işlem yok.</div>
+          ) : (
+            <ul className="space-y-1.5 max-h-48 overflow-y-auto text-xs">
+              {logs.map((entry) => (
+                <li
+                  key={entry.id}
+                  className="flex items-center justify-between gap-3 py-1.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/70"
+                >
+                  <span className="text-slate-700 dark:text-slate-200 truncate">{entry.text}</span>
+                  <span className="text-[10px] text-slate-400 shrink-0">{entry.time}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <section className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-          <form onSubmit={handleTradeSubmit} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3.5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-extrabold uppercase text-slate-100">Lot İşlemi</h2>
-              <div className="flex rounded-xl overflow-hidden border border-slate-700 text-xs font-bold">
-                <button
-                  type="button"
-                  onClick={() => setTradeSide('BUY')}
-                  className={`px-3 py-1 cursor-pointer ${tradeSide === 'BUY' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-950 text-slate-300'}`}
-                >
-                  Alış
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTradeSide('SELL')}
-                  className={`px-3 py-1 cursor-pointer ${tradeSide === 'SELL' ? 'bg-rose-500 text-white' : 'bg-slate-950 text-slate-300'}`}
-                >
-                  Satış
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2.5 text-xs">
-              <input
-                value={tradeSymbol}
-                onChange={(e) => setTradeSymbol(e.target.value.toUpperCase())}
-                placeholder="Sembol (THYAO)"
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 font-bold"
-              />
-              <input
-                type="number"
-                step="any"
-                value={tradeQty}
-                onChange={(e) => setTradeQty(e.target.value)}
-                placeholder="Lot"
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"
-              />
-              <input
-                type="number"
-                step="any"
-                value={tradePrice}
-                onChange={(e) => setTradePrice(e.target.value)}
-                placeholder="Fiyat (₺)"
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"
-              />
-            </div>
-
-            {tradeSide === 'BUY' && (
-              <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <input
-                  type="number"
-                  step="any"
-                  value={tradeTarget}
-                  onChange={(e) => setTradeTarget(e.target.value)}
-                  placeholder="Hedef Fiyat (opsiyonel)"
-                  className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"
-                />
-                <input
-                  type="number"
-                  step="any"
-                  value={tradeStop}
-                  onChange={(e) => setTradeStop(e.target.value)}
-                  placeholder="Stop Fiyat (opsiyonel)"
-                  className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100"
-                />
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className={`w-full py-2.5 rounded-xl text-xs font-extrabold cursor-pointer ${
-                tradeSide === 'BUY' ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400' : 'bg-rose-500 text-white hover:bg-rose-400'
-              }`}
-            >
-              {tradeSide === 'BUY' ? 'Portföye Lot Ekle' : 'Pozisyondan Lot Sat'}
-            </button>
-          </form>
-
-          <div className="xl:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-extrabold uppercase text-slate-100">
-                {activePortfolio.name} — Açık Pozisyonlar ({holdings.length})
-              </h2>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead className="text-slate-400 border-b border-slate-800">
-                  <tr>
-                    <th className="py-2 pr-3">Hisse</th>
-                    <th className="py-2 px-3">Lot</th>
-                    <th className="py-2 px-3">Maliyet</th>
-                    <th className="py-2 px-3">Güncel</th>
-                    <th className="py-2 px-3">K / Z</th>
-                    <th className="py-2 pl-3 text-right">İşlem</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/70">
-                  {holdings.length === 0 ? (
-                    <tr>
-                      <td colSpan="6" className="py-6 text-center text-slate-400">
-                        Bu portföyde henüz açık lot yok.
-                      </td>
-                    </tr>
-                  ) : (
-                    holdings.map((h) => {
-                      const cur = typeof liveQuotes[h.symbol]?.price === 'number' ? liveQuotes[h.symbol].price : h.buyPrice;
-                      const pnl = (cur - h.buyPrice) * h.quantity;
-                      return (
-                        <tr key={h.symbol} className="hover:bg-slate-950/50">
-                          <td className="py-2.5 pr-3 font-extrabold text-slate-100 flex items-center gap-2">
-                            <StockBadge symbol={h.symbol} size="sm" />
-                            <span>{h.symbol}</span>
-                          </td>
-                          <td className="py-2.5 px-3 text-slate-200">{h.quantity}</td>
-                          <td className="py-2.5 px-3 text-slate-300">₺{h.buyPrice.toFixed(2)}</td>
-                          <td className="py-2.5 px-3 text-cyan-300 font-bold">₺{cur.toFixed(2)}</td>
-                          <td className={`py-2.5 px-3 font-bold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                            {pnl >= 0 ? '+' : ''}₺{pnl.toFixed(2)}
-                          </td>
-                          <td className="py-2.5 pl-3 text-right">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setTradeSide('SELL');
-                                setTradeSymbol(h.symbol);
-                                setTradeQty(String(h.quantity));
-                                setTradePrice(String(cur));
-                              }}
-                              className="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 cursor-pointer"
-                            >
-                              Satışa Aktar
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-sm font-extrabold uppercase text-slate-100">
-              BIST Katalogu ({filteredCatalog.length} / {ALL_BIST_STOCKS.length})
-            </h2>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <input
-                value={catalogQuery}
-                onChange={(e) => setCatalogQuery(e.target.value)}
-                placeholder="Sembol ara..."
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-slate-100"
-              />
-              <select
-                value={sectorFilter}
-                onChange={(e) => setSectorFilter(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-slate-100"
-              >
-                <option value="TÜMÜ">TÜMÜ</option>
-                {Object.keys(BIST_SECTOR_GROUPS).map((sec) => (
-                  <option key={sec} value={sec}>{sec}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
-            {filteredCatalog.map((sym) => {
-              const q = liveQuotes[sym];
-              const isFav = favorites.includes(sym);
-              return (
-                <div
-                  key={sym}
-                  onClick={() => {
-                    setInspectedStock(sym);
-                    setTradeSymbol(sym);
-                    if (typeof q?.price === 'number') setTradePrice(String(q.price));
-                  }}
-                  className="rounded-xl p-2.5 bg-slate-950/70 border border-slate-800 hover:border-cyan-500/60 cursor-pointer flex flex-col gap-1"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-xs text-slate-100">{sym}</span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleFavorite(sym);
-                      }}
-                      className="cursor-pointer"
-                      title="Favori"
-                    >
-                      <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-amber-400 text-amber-400' : 'text-slate-500'}`} />
-                    </button>
-                  </div>
-                  <div className="text-[11px] text-cyan-300 font-semibold">
-                    {typeof q?.price === 'number' ? `₺${q.price.toFixed(2)}` : '—'}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
       </main>
 
-      <footer className="w-full px-6 pt-8 mt-6">
-        <div className="bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 text-xs text-slate-600 dark:text-slate-400 space-y-2 shadow-sm">
-          <div className="flex items-center gap-2 font-extrabold text-slate-800 dark:text-slate-200 uppercase tracking-wider text-[11px]">
-            <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>Yasal UyarÄ± & Veri Bilgilendirmesi (SPK)</span>
-          </div>
-          <p className="leading-relaxed">
-            Burada yer alan yatÄ±rÄ±m bilgi, yorum, hesaplama ve veriler <strong>yatÄ±rÄ±m danÄ±ÅŸmanlÄ±ÄŸÄ± kapsamÄ±nda deÄŸildir</strong>. YatÄ±rÄ±m danÄ±ÅŸmanlÄ±ÄŸÄ± hizmeti; aracÄ± kurumlar, portfÃ¶y yÃ¶netim ÅŸirketleri, mevduat kabul etmeyen bankalar ile mÃ¼ÅŸteri arasÄ±nda imzalanacak yatÄ±rÄ±m danÄ±ÅŸmanlÄ±ÄŸÄ± sÃ¶zleÅŸmesi Ã§erÃ§evesinde sunulmaktadÄ±r. Bu uygulama yalnÄ±zca kiÅŸisel portfÃ¶y takibi ve bilgilendirme amacÄ±yla hazÄ±rlanmÄ±ÅŸtÄ±r; elde edilen sonuÃ§lara gÃ¶re yatÄ±rÄ±m kararÄ± verilmesi beklentilerinize uygun sonuÃ§lar doÄŸurmayabilir.
-          </p>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            <strong>Veri Notu:</strong> Uygulamada gÃ¶sterilen piyasa fiyatlarÄ± Ã¼Ã§Ã¼ncÃ¼ taraf aÃ§Ä±k veri kaynaklarÄ±ndan 15 dakikaya kadar gecikmeli Ã§ekilebilir veya anlÄ±k akÄ±ÅŸ modunda simÃ¼le edilebilir. Veriler tarayÄ±cÄ± hafÄ±zasÄ±nda (localStorage) saklanÄ±r; dÃ¼zenli olarak JSON/CSV yedeÄŸi almanÄ±z Ã¶nerilir.
-          </p>
-        </div>
+      <footer className="px-6 py-4 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800/80 mt-8 flex flex-wrap items-center justify-between gap-2">
+        <span>BISTPRO • {ALL_BIST_STOCKS.length} BIST sembolü</span>
+        <span>Bilgilendirme amaçlıdır • Yatırım tavsiyesi değildir</span>
       </footer>
     </div>
   );
 }
-
-
