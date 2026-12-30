@@ -221,16 +221,15 @@ const BISTPRO_FAVICON_DATA_URL = `data:image/svg+xml;utf8,${encodeURIComponent(
 )}`;
 
 const BistProBrandLogo = () => (
-  <div className="w-10 h-10 rounded-xl bg-white p-[1.5px] shadow-lg shadow-emerald-500/20 shrink-0">
-    <div className="w-full h-full rounded-[10px] bg-white flex items-center justify-center relative overflow-hidden p-0.5">
-      <img
-        src="/logo.png"
-        alt="BISTPRO Logo"
-        className="w-full h-full object-contain"
-      />
-    </div>
+  <div className="w-10 h-10 rounded-xl border border-slate-200 dark:border-emerald-500/30 bg-white dark:bg-slate-900/90 p-1 shadow-md dark:shadow-emerald-500/15 shrink-0 flex items-center justify-center overflow-hidden transition-colors">
+    <img
+      src="/logo.png"
+      alt="BISTPRO Logo"
+      className="w-full h-full object-contain rounded-lg dark:brightness-105 dark:contrast-110"
+    />
   </div>
 );
+
 
 
 const StockBadge = ({ symbol, size = 'md' }) => {
