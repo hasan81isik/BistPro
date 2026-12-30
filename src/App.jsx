@@ -220,12 +220,20 @@ const BISTPRO_FAVICON_DATA_URL = `data:image/svg+xml;utf8,${encodeURIComponent(
   </svg>`
 )}`;
 
-const BistProBrandLogo = () => (
-  <div className="w-10 h-10 rounded-xl border border-slate-200 dark:border-emerald-500/30 bg-white dark:bg-slate-900/90 p-1 shadow-md dark:shadow-emerald-500/15 shrink-0 flex items-center justify-center overflow-hidden transition-colors">
+const BistProBrandLogo = ({ isDark = true }) => (
+  <div
+    className={`w-10 h-10 rounded-xl p-1 shrink-0 flex items-center justify-center overflow-hidden transition-colors ${
+      isDark
+        ? 'bg-slate-900/95 border border-emerald-500/30 shadow-lg shadow-emerald-500/15'
+        : 'bg-white border border-slate-200 shadow-md'
+    }`}
+  >
     <img
       src="/logo.png"
       alt="BISTPRO Logo"
-      className="w-full h-full object-contain rounded-lg dark:brightness-105 dark:contrast-110"
+      className={`w-full h-full object-contain rounded-lg ${
+        isDark ? 'mix-blend-lighten contrast-125' : ''
+      }`}
     />
   </div>
 );
